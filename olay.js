@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {YEM} from './tarif.js';
 import {M as MT,ODA,YER,KAP} from './mutfak.js';
-import {parca,at} from './yiyecek.js';
+import {parca,at,boyYig} from './yiyecek.js';
 import * as I from './is.js';import {D,TY,sivi} from './is.js';
 import * as S from './ses.js';import {MOD,K} from './modlar.js';
 import * as A from './arayuz.js';
@@ -16,13 +16,25 @@ let KG=null,EG=null;const kg=()=>KG??=(()=>{const s=new THREE.Shape([[-.5,-.35],
 export function kur(s){sahne=s;uc=[];gaz=null;atis=14;carpT=0;D.kirik=[];D.dus=[];M.O.sars=0;const t=$('tehdit');if(t)t.hidden=true;if(MOD[M.O.mod].tip==='serbest')gazKoy()}
 // ---- Yerdeki izler ----
 const sinir=(L,n)=>{while(L.length>n){const q=L.shift();sil_(q)}};
-const sil_=q=>{q.m?.removeFromParent();if(q.f)at(q.f);q.m?.dispose?.();if(q.tip==='ezik')q.m.material.dispose()};
-function kirikKoy(t,x,y,z){const m=new THREE.InstancedMesh(kg(),t==='bardak'?MT.saydam:MT.porselen,15);m.castShadow=t!=='bardak';m.receiveShadow=true;m.frustumCulled=false;const P=[];for(let i=0;i<15;i++){const a=Z()*6.283,r=.04+Z()*.22;P.push({x:Math.cos(a)*r,z:Math.sin(a)*r,s:.018+Z()*.045,a:Z()*6.283,e:(Z()-.5)*.5})}m.position.set(x,y+.002,z);sahne.add(m);const q={c:'kirik',tip:'kirik',x,y:y+.03,z,hx:.2,hy:.05,hz:.2,m,P,k:1,t:0,ad:'Kırıklar'};D.kirik.push(q);kirikDiz(q);sinir(D.kirik,14)}
+const sil_=q=>{q.m?.removeFromParent();if(q.f)at(q.f);q.m?.dispose?.();if(q.tip!=='kirik')q.m?.material?.dispose?.()};
+function kirikKoy(t,x,y,z){const m=new THREE.InstancedMesh(kg(),t==='bardak'?MT.saydam:MT.porselen,15);m.castShadow=t!=='bardak';m.receiveShadow=true;m.frustumCulled=false;const P=[];for(let i=0;i<15;i++){const a=Z()*6.283,r=.04+Z()*.22;P.push({x:Math.cos(a)*r,z:Math.sin(a)*r,s:.018+Z()*.045,a:Z()*6.283,e:(Z()-.5)*.5})}m.position.set(x,y+.002,z);sahne.add(m);const q={c:'kirik',tip:'kirik',x,y:y+.03,z,hx:.2,hy:.05,hz:.2,m,P,k:1,t:0,ad:'Kırıklar'};D.kirik.push(q);kirikDiz(q);sinir(D.kirik,26)}
 const X_=new THREE.Matrix4,Q_=new THREE.Quaternion,E_=new THREE.Euler,V_=new THREE.Vector3,W_=new THREE.Vector3;
 function kirikDiz(q){const u=1-(1-Math.min(1,q.t/.3))**3,d=.25+.75*q.k;q.P.forEach((p,i)=>{const z=Math.sin(Math.min(1,q.t/.3)*Math.PI)*.1;E_.set(p.e,p.a+u*3,0);X_.compose(V_.set(p.x*u*d,z,p.z*u*d),Q_.setFromEuler(E_),W_.setScalar(p.s*(i/15<q.k?1:.001)));q.m.setMatrixAt(i,X_)});q.m.instanceMatrix.needsUpdate=true}
-export function ezik(x,y,z,renk,r=.09){const m=new THREE.Mesh(eg(),new THREE.MeshStandardMaterial({color:renk,roughness:.22,transparent:true,opacity:.8,depthWrite:false}));m.scale.set(r*(.8+Z()*.5),1,r*(.7+Z()*.5));m.rotation.y=Z()*6;m.position.set(x,y+.003,z);m.receiveShadow=true;sahne.add(m);D.kirik.push({c:'kirik',tip:'ezik',x,y:y+.02,z,hx:r+.05,hy:.03,hz:r+.05,m,k:1,t:1,ad:'Döküntü'});sinir(D.kirik,14)}
-export function temizle(q,dt){if(!D.kirik.includes(q))return;q.k-=dt*(q.tip==='kirik'?.85:1.3);if(Z()<dt*6)S.cal(q.tip==='kirik'?'supur':'sil');if(q.tip==='kirik')kirikDiz(q);else q.m.material.opacity=.8*Math.max(0,q.k);if(q.k<=0){D.kirik.splice(D.kirik.indexOf(q),1);sil_(q);S.cal('koy');if(!D.kirik.length)M.soyle('Yerler temiz')}}
-export const yerKirli=()=>D.kirik.length*.1+Math.min(.3,D.dus.length*.04);
+export function ezik(x,y,z,renk,r=.09){const m=new THREE.Mesh(eg(),new THREE.MeshStandardMaterial({color:renk,roughness:.22,transparent:true,opacity:.8,depthWrite:false}));m.scale.set(r*(.8+Z()*.5),1,r*(.7+Z()*.5));m.rotation.y=Z()*6;m.position.set(x,y+.003,z);m.receiveShadow=true;sahne.add(m);D.kirik.push({c:'kirik',tip:'ezik',x,y:y+.02,z,hx:r+.05,hy:.03,hz:r+.05,m,k:1,t:1,ad:'Döküntü'});sinir(D.kirik,26)}
+// Dökülen sıvı, toz ya da baharat: aynı yere döktükçe büyür
+const GT={};const golT=t=>GT[t]??=(()=>{const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),r=(()=>{let s=t==='siv'?5:t==='toz'?11:23;return()=>(s=s*16807%2147483647)/2147483647})();x.fillStyle='#fff';if(t==='siv'){x.beginPath();for(let i=0;i<=60;i++){const a=i/60*6.2832,d=n*(.37+.035*Math.sin(a*3+1)+.025*Math.sin(a*5+2)+.014*Math.sin(a*9));x.lineTo(n/2+Math.cos(a)*d,n/2+Math.sin(a)*d)}x.fill();for(let i=0;i<9;i++){const a=r()*6.28,d=n*(.43+r()*.045);x.beginPath();x.arc(n/2+Math.cos(a)*d,n/2+Math.sin(a)*d,.8+r()*2,0,7);x.fill()}}else for(let i=0;i<(t==='toz'?5200:1500);i++){const a=r()*6.28,d=n*.48*Math.pow(r(),t==='toz'?.72:.8),s=t==='toz'?1+r()*1.6:.7+r()*1.1;x.globalAlpha=t==='toz'?.75:.95;x.fillRect(n/2+Math.cos(a)*d,n/2+Math.sin(a)*d,s,s)}const T=new THREE.CanvasTexture(c);T.anisotropy=4;return T})();
+let PG=null;
+export function gol(n,ad,Q,mik){const tip=Q.tur==='sis'?'sis':Q.tur==='toz'?'toz':'siv';let g=D.kirik.find(q=>q.tip==='gol'&&q.anah===ad&&Math.abs(q.y0-n.y)<.03&&Math.hypot(q.x-n.x,q.z-n.z)<Math.max(.05,q.hx*.85));
+  if(!g){const m=new THREE.Mesh(PG??=new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:Q.r,alphaMap:null,map:golT(tip),transparent:true,depthWrite:false,roughness:tip==='siv'?.07:.95,opacity:Q.yag?.55:ad==='su'?.3:.93,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));m.rotation.y=Z()*6.28;m.receiveShadow=true;sahne.add(m);g={c:'kirik',tip:'gol',anah:ad,x:n.x,y0:n.y,y:n.y+.004,z:n.z,hy:n.y<.3?.02:.007,m,k:1,t:1,mik:0,op:m.material.opacity,ad:Q.ad?`Dökülen ${Q.ad.toLocaleLowerCase('tr')}`:'Döküntü',q:n.q};m.position.set(n.x,n.y+.0022+(D.kirik.length%9)*.00025,n.z);D.kirik.push(g);sinir(D.kirik,26);if(!K.dokBil){K.dokBil=1;M.soyle('Döktün. Elin boşken bakıp basılı tut, silinir')}}
+  g.mik+=mik;g.k=Math.min(1,g.k+mik*.05);let r=tip==='siv'?Math.sqrt(g.mik*1e-6/.0011/Math.PI)*1.3+.012:tip==='toz'?Math.sqrt(g.mik*1e-6/.0022/Math.PI)*1.2+.015:.05+Math.sqrt(g.mik)*.018;r=Math.min(r,n.y<.3?.62:.34);if(g.q)r=Math.max(.03,Math.min(r,(g.x-g.q.x0)*1.15,(g.q.x1-g.x)*1.15,(g.z-g.q.z0)*1.15,(g.q.z1-g.z)*1.15));g.hx=g.hz=Math.max(.03,r*.85);g.m.scale.set(r,1,r);g.m.material.opacity=g.op*Math.max(.15,g.k);return g}
+// Taneli yiyecek yerde ya da tezgâhta yığılır
+export function yigDok(n,t,mik,ek){const yer=n.y<.1,L=yer?D.dus.map(q=>q.f):D.serb,o=yer?D.dus.find(q=>q.f.t===t&&q.f.g<600&&Math.hypot(q.x-n.x,q.z-n.z)<.13)?.f:L.find(f=>f.t===t&&f.g<600&&Math.hypot(f.x-n.x,f.z-n.z)<.13);if(o){o.g+=mik;boyYig(o);return}const f=parca(t,mik,null,ek);f.mesh.scale.setScalar(1);if(yer)yereYem(f,n.x,n.z);else I.serbKoy(f,n.x,n.y,n.z,n.q?.t||'tezgah')}
+// Kaptan dökülen parça, nişan alınan yere düşer
+export const parcaDok=(f,n)=>yemUc(f,n.x+(Z()-.5)*.1,n.y+(n.y<.3?.75:.22),n.z+(Z()-.5)*.1,(Z()-.5)*.5,-.2,(Z()-.5)*.5);
+// Yere usulca bırak
+export function yereBirak(f,n){f.mesh.removeFromParent();sahne.add(f.mesh);f.mesh.scale.setScalar(1);if(f.t==='yumurta'&&!f.kir&&f.a<.5){S.cal('yumurta');ezik(n.x,0,n.z,'#f0b030',.07);at(f);return}yereYem(f,n.x,n.z);S.cal('dus',n)}
+export function temizle(q,dt){if(!D.kirik.includes(q))return;q.k-=dt*(q.tip==='kirik'?.85:1.3);if(Z()<dt*6)S.cal(q.tip==='kirik'?'supur':'sil');if(q.tip==='kirik')kirikDiz(q);else q.m.material.opacity=(q.op||.8)*Math.max(0,q.k);if(q.k<=0){D.kirik.splice(D.kirik.indexOf(q),1);sil_(q);S.cal('koy');if(!D.kirik.length)M.soyle('Yerler temiz')}}
+export const yerKirli=()=>D.kirik.reduce((a,q)=>a+(q.tip==='gol'?Math.min(.1,.03+q.hx*.2):.1),0)+Math.min(.3,D.dus.length*.04);
 // ---- Uçan gövdeler ----
 const gov=(o,x,y,z,vx,vy,vz,ek)=>{o.removeFromParent();o.visible=true;sahne.add(o);o.position.set(x,y,z);const b={o,x,y,z,vx,vy,vz,sx:(Z()-.5)*9,sz:(Z()-.5)*9,t:0,sek:0,...ek};uc.push(b);return b};
 const yemUc=(f,x,y,z,vx,vy,vz)=>{f.mesh.scale.setScalar(1);f.yer='ucus';return gov(f.mesh,x,y,z,vx,vy,vz,{tur:'yem',f,r:Math.min(.05,f.r)})};
@@ -30,7 +42,7 @@ function kapUc(k,x,y,z,vx,vy,vz){const i=D.kap.indexOf(k);if(i>=0)D.kap.splice(i
 // Kabın içindekiler saçılır
 function sac(k,x,y,z,hiz=1){const s=sivi(k),c='#'+(k.sv.material.color?.getHexString?.()||'8a6a4a');for(const f of[...k.m]){I.cikar(k,f);if(f.yig){ezik(x+(Z()-.5)*.2,y,z+(Z()-.5)*.2,f.t==='mercimek'?'#c8662c':'#e9d9a8',.1);at(f);continue}yemUc(f,x+(Z()-.5)*.08,y+.05,z+(Z()-.5)*.08,(Z()-.5)*1.6*hiz,1+Z()*1.2,(Z()-.5)*1.6*hiz)}if(s>8){ezik(x,y,z,c,Math.min(.24,.07+s*.0005));M.par('su',x,y+.05,z,10)}k.m=[];k.kat={};k.pur={};k.hamur=null;k.kir=Math.max(k.kir,.4);I.renkle(k)}
 export function kir(k,x,y,z){sac(k,x,y,z);S.cal('kirik',{x,z});M.par('toz',x,y+.03,z,4);kirikKoy(k.t,x,y,z);k.g.removeFromParent();k.sv.material.dispose();const i=D.kap.indexOf(k);if(i>=0)D.kap.splice(i,1);K.kirik=(K.kirik||0)+1;if(M.O.bag?.tabakBedel)M.O.bag.tabakBedel()}
-function yereYem(f,x,z,y=0){const m=f.mesh;m.rotation.set(f.ters?Math.PI:0,Z()*6.28,0);m.position.set(x,y+f.hy,z);f.yer='yerde';D.dus.push({c:'yerde',f,m,x,y:y+f.hy,z,hx:Math.max(.045,f.r),hy:f.hy+.02,hz:Math.max(.045,f.r),ad:YEM[f.t].ad});sinir(D.dus,36)}
+function yereYem(f,x,z,y=0){const m=f.mesh;m.rotation.set(f.ters?Math.PI:0,Z()*6.28,0);sahne.add(m);m.position.set(x,f.yig?y:y+f.hy-(f.ters?-f.ort:f.ort),z);f.yer='yerde';D.dus.push({c:'yerde',f,m,x,y:y+f.hy,z,hx:Math.max(.045,f.r),hy:f.hy+.02,hz:Math.max(.045,f.r),ad:YEM[f.t].ad});sinir(D.dus,36)}
 // Yere düşen, tezgâhın altında kalmasın: dolaplardan m kadar uzağa it
 function disari(x,z,m){const G=M.durum().govde;for(let n=0;n<4;n++){let d=0;for(const g of G){const a=[x-(g.x0-m),g.x1+m-x,z-(g.z0-m),g.z1+m-z];if(a.some(v=>v<=0))continue;const L=[[a[0],-a[0],0],[a[1],a[1],0],[a[2],0,-a[2]],[a[3],0,a[3]]].sort((p,q)=>p[0]-q[0]).filter(p=>Math.abs(x+p[1])<ODA.x-m*.8&&Math.abs(z+p[2])<ODA.z-m*.8)[0];if(!L)continue;x+=L[1]*1.001;z+=L[2]*1.001;d=1}if(!d)break}return[x,z]}
 function indi(b,y,q){let{x,z}=b;if(!q&&y<.1)[x,z]=disari(x,z,b.tur==='kap'?.17:.07);const o={x,z};

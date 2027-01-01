@@ -3,12 +3,12 @@ import {TARIF,TAR} from './tarif.js';
 const kar=s=>TARIF.filter(t=>t.un>0&&t.un<=s).map(t=>t.id);
 // Güne göre açılan liste: ilk n tarif, her gün bir tane daha
 const acil=(L,n)=>g=>L.slice(0,Math.min(L.length,n+g-1));
-const MANGAL=['mmisir','msucuk','mpatates','mkofte','mbiftek','kozsalata','mtavuk','kofteekmek','mlevrek','mkarides','msomon','karisik'];
+const MANGAL=['mmisir','msucuk','mpatates','mkofte','mbiftek','kozsalata','mtavuk','kofteekmek','mlevrek','mkarides','msomon','karisik','mpatlican','msosis','mkusbasi'];
 export const MOD={
  kariyer:{ad:'Kariyer',alt:'Sipariş yetiştir, para ve ün kazan, yeni tarif aç',tema:'normal',tip:'vardiya',L:g=>kar(K.sev),dk:7,ara:46,max:3,res:'R01'},
  serbest:{ad:'Serbest Mutfak',alt:'Süre yok, para yok. Her tarif açık, istediğini pişir',tema:'normal',tip:'serbest',res:'menemen'},
  okul:{ad:'Aşçılık Okulu',alt:'Altı ders: kesme, tava, haşlama, çorba, hamur, fırın',tema:'normal',tip:'okul',res:'sahanda'},
- pizza:{ad:'Pizzacı',alt:'Hamuru yoğur, fırına odun at, pizzaları yetiştir',tema:'pizza',tip:'vardiya',L:acil(['R02','pmantar','psucuk','psebze','pkarides'],2),dk:6,ara:50,max:4,odun:'firin',res:'R02'},
+ pizza:{ad:'Pizzacı',alt:'Hamuru yoğur, fırına odun at, pizzaları yetiştir',tema:'pizza',tip:'vardiya',L:acil(['R02','pmantar','psucuk','pkasar','psebze','lahmacun','pzeytin','pkarides'],2),dk:6,ara:50,max:4,odun:'firin',res:'R02'},
  pastane:{ad:'Pastane',alt:'Vitrini doldur, günün etiketlerine uydur, özel siparişi kaçırma',tema:'pastane',tip:'vitrin',L:acil(['kurab','R08','sadekek','kakaokurab','cilekpankek','R09','pasta','ikikat'],3),dk:9,res:'pasta'},
  siginak:{ad:'Sığınak',alt:'Yeraltında sınırlı erzak. Üç ekibin görevini yap, herkesi doyur',tema:'siginak',tip:'siginak',L:acil(['sahanda','haslamapat','sadepilav','menemen','mercimek','domatesmak','patates','pilav','sote'],4),res:'mercimek'},
  skor:{ad:'Skor Yarışı',alt:'Bir tarif seç, en iyi ve en hızlı sen yap, rekorunu kır',tema:'skor',tip:'skor',res:'R03'},
