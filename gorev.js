@@ -1,0 +1,13 @@
+// Sığınak görevleri: üç ekip, her gün üç istek
+import {YEM} from './tarif.js';
+export const KAMP={bahce:{ad:'Bahçe Ekibi',n:'Saksılar daha hızlı büyür'},telsiz:{ad:'Telsiz Odası',n:'Satıcı 1 kupon ucuzlar'},revir:{ad:'Revir',n:'Kötü yemek morali daha az düşürür'}};
+const sec=L=>L[Math.random()*L.length|0],kc=s=>s.toLocaleLowerCase('tr');
+const od=()=>sec([{kupon:4},{kupon:3,moral:5},{moral:12},{stok:['tavuk',2]},{stok:['kofte',2]},{stok:['biftek',1]},{stok:['yumurta',4]}]);
+const odY=o=>[o.kupon&&`${o.kupon} kupon`,o.moral&&`${o.moral} moral`,o.stok&&`${o.stok[1]} ${kc(YEM[o.stok[0]].ad)}`].filter(Boolean).join(', ');
+// Biten görevlerin yerine yenisi; süren görev kalır
+export function gorevYeni(Z,L){const E=(Z.gorev||[]).filter(g=>!g.bit),t=Z.gun;for(const k in KAMP){if(E.some(g=>g.k===k))continue;const m=[...new Set(L.flatMap(t=>t.m.map(m=>m[0])))].filter(a=>!YEM[a].yig),T=[];
+   {const a=sec(m);T.push({tip:'yemek',a,h:1+(t>3?1:0),y:`İçinde ${kc(YEM[a].ad)} olan yemek`})}T.push({tip:'kalite',h:1,p:t>5?88:80,y:`${t>5?88:80} puanı geçen bir yemek`});if(L.some(t=>t.kap==='kase'))T.push({tip:'kase',h:1,y:'Kasede bir yemek'});{const a=sec(['patates','sogan','domates','havuc','biber','mantar']);T.push({tip:'bagis',a,h:2+(t>4?1:0),y:`Ambara ${kc(YEM[a].ad)}`})}T.push({tip:'temiz',h:1,y:'Günü temiz mutfakla bitir'});
+   E.push({k,say:0,od:od(),...sec(T.filter(x=>!E.some(g=>g.tip===x.tip)))})}return E}
+const ver=(Z,g,bil)=>{g.bit=1;const o=g.od;if(o.kupon)Z.kupon+=o.kupon;if(o.moral)Z.moral=Math.min(100,Z.moral+o.moral);if(o.stok)Z.stok[o.stok[0]]=(Z.stok[o.stok[0]]||0)+o.stok[1];Z.dost??={};Z.dost[g.k]=(Z.dost[g.k]||0)+1;bil(`${KAMP[g.k].ad} görevi bitti: ${odY(o)}`);if(Z.dost[g.k]===3)bil(`${KAMP[g.k].ad} artık dostun. ${KAMP[g.k].n}`)};
+export function gorevBak(Z,e,bil){(Z.gorev||[]).forEach((g,i)=>{if(g.bit)return;let n=0;if(e.t&&e.p>=55){if(g.tip==='yemek')n=e.t.m.some(m=>m[0]===g.a)?1:0;if(g.tip==='kalite')n=e.p>=g.p?1:0;if(g.tip==='kase')n=e.t.kap==='kase'?1:0}if(e.gunSon&&g.tip==='temiz')n=e.hij>=.85?1:0;if(e.bagis===i&&g.tip==='bagis'&&(Z.stok[g.a]||0)>0){Z.stok[g.a]--;n=1}if(!n)return;g.say+=n;if(g.say>=g.h)ver(Z,g,bil);else bil(`${KAMP[g.k].ad}: ${g.say}/${g.h}`)})}
+export const gorevHTML=(Z,ver)=>`<div class="gv">${(Z.gorev||[]).map((g,i)=>`<div><b>${KAMP[g.k].ad}</b><span>${g.y} ${g.say}/${g.h}</span><i><u style="transform:scaleX(${Math.min(1,g.say/g.h)})"></u></i><small>${g.bit?'Tamamlandı':`Ödül: ${odY(g.od)}`}. Dostluk ${Math.min(3,Z.dost?.[g.k]||0)}/3: ${kc(KAMP[g.k].n)}</small>${ver&&!g.bit&&g.tip==='bagis'?`<button class="bt" data-g="${i}" ${(Z.stok[g.a]||0)>0?'':'disabled'}>Bir tane ver (sende ${Z.stok[g.a]||0})</button>`:''}</div>`).join('')}</div>`;
